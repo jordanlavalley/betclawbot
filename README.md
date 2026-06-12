@@ -1,28 +1,125 @@
-ClawBetBot: AI Sports Betting Bot for Telegram
-Overview
-ClawBetBot is a Telegram bot powered by ChatGPT that delivers expert sports betting picks with real-time analysis. Mention @ClawBetBot for picks or reply to messages for follow-ups. Features date-aware game filtering, emoji formatting, and context-aware responses.
+# ClawBetBot 🏈🏀⚾
 
-Features
-✅ Multi-Sport Support - Football, Basketball, Baseball, Soccer & more
-✅ Real-Time Picks - AI-powered analysis from ChatGPT
-✅ Date-Aware Filtering - Automatically shows today's games by default
-✅ Context Awareness - Understands follow-up questions without re-mentioning the bot
-✅ Emoji-Rich Responses - Clean, scannable formatting
-✅ No Coding Required - Built entirely in Zapier (Low-Code/No-Code)
+A Telegram bot powered by ChatGPT that delivers expert sports betting picks with real-time analysis.
 
-How It Works
-Architecture
-Telegram (Trigger)
-    ↓
-Filter (@ClawBetBot mentions)
-    ↓
-Code Step (Parse game data)
-    ↓
-ChatGPT (Generate picks)
-    ↓
-Telegram (Send response)
+## Features
 
-The Code: Game Data Parser
+- 📊 **Real-time Sports Analysis** - Works with all major sports (NFL, NBA, MLB, NHL, NCAA, Soccer, etc.)
+- 🤖 **AI-Powered Picks** - ChatGPT-driven expert analysis and recommendations
+- 📅 **Date-Aware Filtering** - Automatically filters games based on current date
+- 😊 **Emoji Formatting** - Clean, readable output with intuitive emoji indicators
+- 💬 **Context-Aware Responses** - Reply to messages for follow-ups and additional analysis
+- ⚡ **Real-time Updates** - Get picks and analysis as soon as you need them
+- 🚀 **Low-Code Solution** - Built with Zapier, Python, and ChatGPT
+
+## Quick Start
+
+### Using the Bot on Telegram
+
+1. **Find the bot**: Search for `@ClawBetBot` on Telegram
+2. **Get picks**: Mention the bot with your request
+   - `@ClawBetBot Give me today's NFL picks`
+   - `@ClawBetBot What about the Lakers game?`
+3. **Follow up**: Reply directly to bot messages for more analysis
+
+### Example Output
+
+```
+🧵 SPORTS PICKS 🧵
+
+📅 June 12
+⚽ Mexico vs South Africa
+💰 Pick: Mexico U2.5
+💡 Market strongly favors MEX; both teams show heavy Under trends
+
+🔥 STRONGEST BETS 🔥
+⭐ Germany U4.5
+⭐ Switzerland O2.5
+
+📋 Analytical leans only; verify odds/lineups/news.
+💡 Please bet responsibly.
+```
+
+## Architecture
+
+The bot runs on a **Zapier workflow** with the following flow:
+
+```
+Telegram Message (Trigger)
+    ↓
+Filter for @ClawBetBot mention
+    ↓
+Parse game data (Python)
+    ↓
+ChatGPT generates picks
+    ↓
+Send formatted response to Telegram
+```
+
+## Tech Stack
+
+- **Telegram Bot API** - Bot communication and message handling
+- **OpenAI API (GPT-4)** - Intelligent analysis and pick generation
+- **Zapier** - Workflow automation and orchestration
+- **Python** - Data parsing and formatting
+
+## Setup & Installation
+
+### Prerequisites
+
+- Telegram account with BotFather bot created
+- OpenAI API key with GPT-4 access
+- Zapier account (free tier works)
+- Python 3.8+ (for local development)
+
+### Installation (Local Development)
+
+1. **Clone the repository**:
+   ```bash
+   git clone https://github.com/jordanlavalley/betclawbot.git
+   cd betclawbot
+   ```
+
+2. **Create virtual environment**:
+   ```bash
+   python -m venv venv
+   source venv/bin/activate  # On Windows: venv\Scripts\activate
+   ```
+
+3. **Install dependencies**:
+   ```bash
+   pip install -r requirements.txt
+   ```
+
+4. **Set up environment variables**:
+   ```bash
+   cp .env.example .env
+   ```
+
+5. **Configure your API keys** in `.env`:
+   ```
+   TELEGRAM_BOT_TOKEN=your_telegram_bot_token
+   OPENAI_API_KEY=your_openai_api_key
+   OPENAI_MODEL=gpt-4
+   ```
+
+### Zapier Setup
+
+1. Create a new Zapier Zap
+2. **Trigger**: Telegram → New Message
+3. **Step 1**: Filter containing `@ClawBetBot`
+4. **Step 2**: Code (Python) - Use the game data parser (see below)
+5. **Step 3**: OpenAI → ChatGPT Conversation
+6. **Step 4**: Telegram → Send Message
+7. Publish and test
+
+## Core Components
+
+### Game Data Parser (Python)
+
+Located in the Zapier Code step:
+
+```python
 daily_data = input_data.get('daily_data', '')
 
 if not daily_data:
@@ -46,105 +143,117 @@ for line in lines:
             total = parts[3].strip()
             reason = parts[4].strip()
             
-            # Format with emojis & dates
             pick_entry = f"📅 {game_date}\n⚽ {matchup}\n💰 Pick: {side} {total}\n💡 {reason}"
             picks.append(pick_entry)
         except:
             continue
 
-if picks:
-    parsed = '🧵 SPORTS PICKS 🧵\n\n' + '\n\n'.join(picks)
-    parsed += '\n\n🔥 STRONGEST BETS 🔥\n'
-    parsed += '⭐ [Top picks here]\n'
-    parsed += '\n📋 Analytical leans only; verify odds/lineups/news.\n'
-    parsed += '💡 Responsible staking.'
-else:
-    parsed = 'No valid picks found.'
-
+parsed = '🧵 SPORTS PICKS 🧵\n\n' + '\n\n'.join(picks)
 return {'parsed_games': parsed}
+```
 
-What it does:
+### ChatGPT Instructions
 
-Takes pipe-delimited game data: Date|Matchup|Side|Total|Reason
-Parses each game and formats with emojis
-Returns structured picks for ChatGPT to enhance
-How I Built It ("Vibe Coded" 🎨)
-The Journey
-This project was 100% Zapier-built with a "feel it out" approach:
+The bot uses specific system prompts for:
+- Date-aware filtering
+- Context understanding in follow-ups
+- Emoji formatting
+- Responsible gambling messaging
 
-Started Simple - Connected Telegram trigger → ChatGPT → Response
-Realized the Gap - ChatGPT needed structured game data, not raw text
-Added the Code Step - Built a Python parser to organize game data
-Hit the Double Response Problem - Discovered Paths in Zapier and branching logic
-Solved Context Loss - Added smarter ChatGPT instructions for follow-ups
-Iterated on Filtering - Tested multiple filter conditions for date awareness
-Key Decisions
-No Database - Hardcoded game data in the Code step (easy updates)
-Zapier Paths - Used conditional branching instead of complex logic
-ChatGPT Instructions - Heavy use of system prompts for context
-Emoji Formatting - Keeps responses clean and scannable
-Date Filtering - ChatGPT handles date logic naturally with instructions
-Setup
-Prerequisites
-Telegram bot (created via BotFather)
-OpenAI API key with GPT-4 access
-Zapier account
-Installation
-Create a new Zapier Zap
-Trigger: Telegram "New Message"
-Step 1: Filter for @ClawBetBot mention
-Step 2: Code (Python) - Use the parser code above
-Step 3: ChatGPT Conversation with date-aware instructions
-Step 4: Telegram "Send Message"
-Add your game data to the Code step's input
-Publish & test!
-Environment Variables
-TELEGRAM_API_TOKEN=your_bot_token
-OPENAI_API_KEY=sk-proj-your-key-here
+## Development
 
-Example Usage
-User: @ClawBetBot what are today's picks?
+### Project Structure
 
-Bot Response:
+```
+betclawbot/
+├── README.md                 # Project documentation
+├── LICENSE                   # MIT License
+├── .env.example             # Environment variables template
+├── .gitignore               # Git ignore rules
+├── requirements.txt         # Python dependencies
+├── CONTRIBUTING.md          # Contribution guidelines
+└── (Zapier workflows documented in README)
+```
 
-🧵 SPORTS PICKS 🧵
+### Contributing
 
-📅 June 11
-⚽ Mexico vs South Africa
-💰 Pick: Mexico U2.5
-💡 Market strongly MEX; both teams heavy Under trends
+Contributions are welcome! Please see [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines.
 
-[...more games...]
+1. Fork the repository
+2. Create a feature branch: `git checkout -b feature/your-feature`
+3. Commit changes: `git commit -m 'Add feature: description'`
+4. Push branch: `git push origin feature/your-feature`
+5. Open a Pull Request
 
-🔥 STRONGEST BETS 🔥
-⭐ Germany U4.5
-⭐ Switzerland O2.5
+### Local Development
 
-📋 Analytical leans only; verify odds/lineups/news.
-💡 Responsible staking.
+```bash
+# Install dev dependencies
+pip install -r requirements.txt
 
-User: (replies to bot) What about tomorrow?
+# Run tests (when added)
+pytest
 
-Bot: (knows you mean sports picks, shows next day's games)
+# Format code
+black .
 
-Tech Stack
-Zapier - Workflow automation & orchestration
-Python - Data parsing & formatting
-ChatGPT (GPT-4) - AI pick generation & analysis
-Telegram Bot API - Message handling
-Lessons Learned
-Zapier Paths are powerful for conditional logic
-ChatGPT instructions are key to context awareness
-Date formatting matters for LLM comprehension
-Emoji formatting improves UX in chat bots
-No-code tools can handle surprisingly complex workflows
-Future Ideas
- Multi-sport routing (auto-detect sport from user message)
- Historical picks tracking (store picks in a database)
- Confidence scoring (add win% predictions)
- Betting lines integration (real-time odds)
- User preferences (favorite sports, bet types)
-Disclaimer
-⚠️ These are analytical leans only. Always verify odds, lineups, and breaking news before betting. Responsible gambling always.
+# Lint code
+flake8
+```
 
-Built with Zapier, ChatGPT & 🏈🏀⚾ vibes
+## Configuration
+
+### Environment Variables
+
+See `.env.example` for all available options:
+
+| Variable | Required | Description |
+|----------|----------|-------------|
+| `TELEGRAM_BOT_TOKEN` | Yes | Telegram bot token from BotFather |
+| `OPENAI_API_KEY` | Yes | OpenAI API key |
+| `OPENAI_MODEL` | No | ChatGPT model (default: gpt-4) |
+| `BOT_NAME` | No | Display name (default: ClawBetBot) |
+| `SPORTS_FOCUS` | No | Sports to prioritize (optional) |
+| `MAX_PICKS_PER_REQUEST` | No | Max picks per response (default: 5) |
+| `DEBUG` | No | Debug mode (default: False) |
+
+## Roadmap
+
+- [ ] Database for bet tracking and history
+- [ ] User preferences and customization
+- [ ] Performance analytics and ROI tracking
+- [ ] Multi-language support
+- [ ] Advanced statistical models
+- [ ] Betting lines API integration
+- [ ] Discord integration
+- [ ] Performance notifications
+
+## Disclaimer ⚠️
+
+**This bot is for informational and entertainment purposes only.** 
+
+- Sports betting involves significant financial risk
+- Past performance does not guarantee future results
+- Always verify odds, lineups, and breaking news before betting
+- Never bet more than you can afford to lose
+- Please bet responsibly and comply with local gambling laws
+
+**Not affiliated with:** Telegram, OpenAI, or any sports organizations.
+
+## License
+
+This project is licensed under the MIT License - see [LICENSE](LICENSE) for details.
+
+## Author
+
+**jordanlavalley** - [GitHub Profile](https://github.com/jordanlavalley)
+
+## Support
+
+- 📝 Found a bug? [Open an issue](https://github.com/jordanlavalley/betclawbot/issues)
+- 💡 Have a feature idea? [Start a discussion](https://github.com/jordanlavalley/betclawbot/discussions)
+- ❓ Need help? Check [Discussions](https://github.com/jordanlavalley/betclawbot/discussions)
+
+---
+
+**Built with:** Zapier • ChatGPT • Telegram • 🏈🏀⚾ Vibes
